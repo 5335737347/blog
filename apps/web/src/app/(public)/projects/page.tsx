@@ -27,21 +27,19 @@ export default async function ProjectsPage() {
   return (
     <PageShell>
       <PageHeader
-        kicker="Projects"
         title="项目"
-        description="按项目整理的作品与系列；全部文章请前往「文章」页检索。"
         meta={projects.length > 0 ? `共 ${projects.length} 个项目` : undefined}
       />
 
       {projects.length === 0 ? (
-        <div className="empty-state">还没有建立项目。在后台「项目管理」创建后，归入项目的文章会汇集在这里。</div>
+        <div className="empty-state">还没有建立项目。</div>
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2">
           {projects.map((project) => (
             <li key={project.id}>
               <Link
                 href={`/collections/${project.slug}`}
-                className="panel panel-hover group flex h-full flex-col overflow-hidden"
+                className="group flex h-full flex-col overflow-hidden rounded-sm border border-line bg-surface transition-colors hover:border-line-strong"
               >
                 {project.coverImage ? (
                   <div className="relative aspect-[21/9] w-full border-b border-line">

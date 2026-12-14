@@ -114,7 +114,7 @@ export default function ArticleEditor({ value, onChange }: ArticleEditorProps) {
   }
 
   return (
-    <div data-color-mode="light" className="dark:[&_.w-md-editor]:bg-gray-800">
+    <div data-color-mode="light" className="dark:[&_.w-md-editor]:bg-surface">
       {error && <Alert variant="error">{error}</Alert>}
       {uploading && <Alert variant="info">图片上传中…</Alert>}
       <input

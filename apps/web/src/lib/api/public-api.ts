@@ -157,7 +157,7 @@ function warnDegradedOnce(path: string, error: unknown) {
 }
 
 /**
- * 个人资料（/about、/now 与页脚共用）。
+ * 个人资料（/about 与首页「最近在做」共用）。
  *
  * 原先这些页面直接读 apps/web/src/config/profile.ts —— 一个代码文件，
  * 改一句简介就要重新构建并重启。现在与博客标题一致，由后台编辑。

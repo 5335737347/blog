@@ -347,7 +347,7 @@ export default function ArticleForm({
             className="peer sr-only"
           />
           <div className="h-6 w-11 rounded-full bg-line-strong transition-colors peer-checked:bg-primary-solid peer-focus-visible:ring-2 peer-focus-visible:ring-accent" />
-          <div className="absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-surface shadow-sm transition-transform peer-checked:translate-x-5" />
+          <div className="absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-surface transition-transform peer-checked:translate-x-5" />
         </label>
         <span className="text-meta font-medium text-ink-2">{published ? "已发布" : "草稿"}</span>
       </div>

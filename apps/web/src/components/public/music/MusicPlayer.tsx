@@ -217,7 +217,7 @@ export default function MusicPlayer() {
       aria-label="音乐播放器"
       data-print="hide"
       tabIndex={-1}
-      className="absolute right-0 top-full z-50 mt-3 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-md border border-line bg-surface shadow-float outline-none"
+      className="absolute right-0 top-full z-50 mt-3 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-sm border border-line bg-surface shadow-overlay outline-none"
     >
       {loading ? (
         <p className="px-5 py-8 text-meta text-ink-3">正在加载音乐…</p>
@@ -230,8 +230,8 @@ export default function MusicPlayer() {
         <div>
           <div className="border-b border-line bg-bg-subtle px-5 pb-5 pt-4">
             <div className="relative flex items-center justify-between">
-              <p className="text-micro font-semibold uppercase tracking-[0.16em] text-ink-3">
-                Now playing
+              <p className="text-micro font-semibold text-ink-3">
+                正在播放
               </p>
               <button
                 type="button"

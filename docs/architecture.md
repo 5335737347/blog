@@ -43,7 +43,7 @@ apps/web ───────> packages/contracts <────── apps/api
 `apps/api/src/lib/utils.ts` 与 `apps/web/src/lib/utils.ts` 各自只保留**本应用真正使用**的函数：
 
 - API 侧：`slugify`、`autoExcerpt`、`extractHashTags`、`generateUniqueFilename`、图片类型与大小常量
-- Web 侧：`slugify`、`formatDate`、`readingTime`、`wordCount`、`extractHeadings`、`hashTagColor`
+- Web 侧：`slugify`、`formatDate`、`readingTime`、`extractHeadings`、`hashTagColor`
 
 两个文件曾经近乎逐行相同，但其中大部分函数只有一边在用。**不要把单侧函数搬到另一边**——
 那只会让另一边背上用不到的依赖（例如 `pinyin-pro`、`github-slugger`）。

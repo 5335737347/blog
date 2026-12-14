@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import Button from "@/components/ui/Button";
+import { buttonStyles } from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
+import AuthShell from "@/components/public/layout/AuthShell";
 import { readApiData, readApiError } from "@/lib/api-client";
 
 interface ResetCodeResponse {
@@ -81,11 +83,7 @@ export default function ForgotPasswordForm() {
   };
 
   return (
-    <div className="mx-auto flex min-h-[calc(100svh-8rem)] max-w-sm items-center px-5 py-12">
-      <div className="w-full rounded-md border border-line bg-surface p-6 sm:p-8">
-        <h1 className="mb-6 text-center text-2xl font-bold text-ink">
-          重置密码
-        </h1>
+    <AuthShell title="重置密码">
 
         {error && (
           <p role="alert" className="mb-4 rounded-sm bg-danger-soft px-3 py-2.5 text-meta text-danger">
@@ -171,21 +169,20 @@ export default function ForgotPasswordForm() {
             <p role="status" className="rounded-sm bg-success-soft px-3 py-2.5 text-meta text-success">
               密码已重置。为了安全，你在所有设备上的登录都已失效，请重新登录。
             </p>
-            <Link href="/login" className="primary-link w-full">
-              去登录
-            </Link>
+          <Link href="/login" className={buttonStyles({ className: "w-full" })}>
+            去登录
+          </Link>
           </div>
         )}
 
         {stage !== "done" && (
           <p className="mt-5 text-center text-meta text-ink-3">
             想起来了？{" "}
-            <Link href="/login" className="text-ink-2 underline underline-offset-2 transition-colors hover:text-primary-deep">
+            <Link href="/login" className="text-ink-2 underline underline-offset-2 transition-colors hover:text-ink">
               返回登录
             </Link>
           </p>
         )}
-      </div>
-    </div>
+    </AuthShell>
   );
 }

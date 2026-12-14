@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import PageShell, { PageHeader } from "@/components/public/layout/PageShell";
+import AuthShell from "@/components/public/layout/AuthShell";
 import AccountForm from "./AccountForm";
 import { pageAlternates } from "@/lib/metadata";
 
@@ -15,9 +15,8 @@ export function generateMetadata(): Metadata {
 
 export default function AccountPage() {
   return (
-    <PageShell narrow>
-      <PageHeader kicker="Account" title="账号设置" />
+    <AuthShell title="账号设置">
       <AccountForm />
-    </PageShell>
+    </AuthShell>
   );
 }

@@ -50,7 +50,7 @@ export default function ThemeSelector() {
         <CurrentIcon className="h-5 w-5" />
       </button>
       {open && (
-        <div id="theme-menu" role="menu" className="absolute left-1/2 top-full z-50 mt-2 w-36 -translate-x-1/2 rounded-md border border-line bg-surface p-1 shadow-float">
+        <div id="theme-menu" role="menu" className="absolute left-1/2 top-full z-50 mt-2 w-36 -translate-x-1/2 rounded-sm border border-line bg-surface p-1 shadow-overlay">
           {options.map((opt) => {
             const OptIcon = opt.icon;
             return (

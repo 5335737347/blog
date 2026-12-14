@@ -51,8 +51,7 @@ export default async function HomePage() {
       <HomeContent
         recentPosts={home.recentPosts}
         categories={home.categories}
-        tags={home.tags}
-        profile={{ now: profile.now, headline: profile.headline, name: profile.name }}
+        profile={{ now: profile.now }}
       />
     </>
   );

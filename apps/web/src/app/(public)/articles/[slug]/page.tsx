@@ -2,12 +2,11 @@ import { notFound } from "next/navigation";
 import Image from "next/image";
 import type { Metadata } from "next";
 import MarkdownContent from "@/components/public/articles/MarkdownContent";
-import ArticleCard from "@/components/public/articles/ArticleCard";
 import TagBadge from "@/components/public/articles/TagBadge";
+import ShareButton from "@/components/public/articles/ShareButton";
 import CommentSection from "@/components/public/comments/CommentSection";
 import ArticleReader from "@/components/public/layout/ArticleReader";
-import { ChevronLeftIcon, ChevronRightIcon } from "@/components/public/layout/SiteIcons";
-import { formatDate, readingTime, wordCount } from "@/lib/utils";
+import { formatDate, readingTime } from "@/lib/utils";
 import { getArticleAdjacentData, getArticlePageData } from "@/lib/api/public-api";
 import { getOpenGraphImageUrl, getSiteUrl } from "@/lib/env";
 import { shouldSkipImageOptimization } from "@/lib/images";
@@ -66,6 +65,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
 
   const siteUrl = getSiteUrl();
   const articleUrl = siteUrl ? `${siteUrl}/articles/${post.slug}` : "";
+  const shareUrl = articleUrl || `/articles/${post.slug}`;
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
@@ -96,7 +96,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
   };
 
   return (
-    <ArticleReader content={post.content} articleUrl={articleUrl} title={post.title}>
+    <ArticleReader content={post.content}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
@@ -108,48 +108,29 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
 
       <article>
         <header className="mx-auto max-w-read">
-          <nav aria-label="面包屑" className="flex flex-wrap items-center gap-1.5 text-meta text-ink-3">
-            <Link href="/" className="transition-colors hover:text-primary-deep">首页</Link>
-            {post.category && (
-              <>
-                <span aria-hidden="true">/</span>
-                <Link
-                  href={`/categories/${post.category.slug}`}
-                  className="transition-colors hover:text-primary-deep"
-                >
-                  {post.category.name}
-                </Link>
-              </>
-            )}
-          </nav>
-
-          <h1 className="mt-4 text-3xl font-bold leading-[1.25] tracking-[-0.01em] text-ink sm:text-4xl">
+          <h1 className="text-3xl font-bold leading-[1.25] tracking-[-0.01em] text-ink sm:text-4xl">
             {post.title}
           </h1>
 
-          {post.excerpt && (
-            <p className="mt-3 text-lg leading-relaxed text-ink-2">{post.excerpt}</p>
-          )}
-
           <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-meta text-ink-3">
+            {post.category && (
+              <Link
+                href={`/categories/${post.category.slug}`}
+                className="transition-colors hover:text-ink"
+              >
+                {post.category.name}
+              </Link>
+            )}
             {post.publishedAt && (
               <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time>
             )}
             <span>{readingTime(post.content)} 分钟阅读</span>
-            <span>{wordCount(post.content)} 字</span>
+            <ShareButton url={shareUrl} title={post.title} />
           </div>
-
-          {post.tags.length > 0 && (
-            <div className="mt-4 flex flex-wrap gap-1.5">
-              {post.tags.map((tag) => (
-                <TagBadge key={tag.slug} name={tag.name} slug={tag.slug} />
-              ))}
-            </div>
-          )}
         </header>
 
         {post.coverImage && (
-          <div data-print="cover" className="relative mt-8 aspect-[16/9] max-w-read mx-auto overflow-hidden rounded-md border border-line bg-bg-subtle">
+          <div data-print="cover" className="relative mt-8 aspect-[16/9] max-w-read mx-auto overflow-hidden rounded-sm bg-bg-subtle">
             <Image
               src={post.coverImage}
               alt=""
@@ -163,22 +144,32 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
           </div>
         )}
 
-        <div className="mt-10 max-w-read mx-auto border-t border-line pt-8">
+        <div className="mt-10 max-w-read mx-auto">
           <MarkdownContent content={post.content} />
         </div>
       </article>
+
+      {post.tags.length > 0 && (
+        <div
+          data-print="hide"
+          className="mt-10 max-w-read mx-auto flex flex-wrap items-center gap-x-3 gap-y-2 text-meta text-ink-3"
+        >
+          <span>标签</span>
+          {post.tags.map((tag) => (
+            <TagBadge key={tag.slug} name={tag.name} slug={tag.slug} />
+          ))}
+        </div>
+      )}
 
       {(adjacent?.previous || adjacent?.next) && (
         <nav aria-label="文章导航" className="mt-12 grid max-w-read mx-auto gap-4 sm:grid-cols-2">
           {adjacent.previous ? (
             <Link
               href={`/articles/${adjacent.previous.slug}`}
-              className="group flex flex-col gap-1 rounded-md border border-line bg-surface p-4 transition-colors hover:border-line-strong"
+              className="group flex flex-col gap-1 text-ink-2 transition-colors hover:text-ink"
             >
-              <span className="inline-flex items-center gap-1 text-micro text-ink-3">
-                <ChevronLeftIcon className="h-3.5 w-3.5" />上一篇
-              </span>
-              <span className="line-clamp-2 text-ui font-medium text-ink transition-colors group-hover:text-primary-deep">
+              <span className="text-meta text-ink-3">上一篇</span>
+              <span className="line-clamp-2 text-ui font-medium text-ink underline-offset-2 group-hover:underline">
                 {adjacent.previous.title}
               </span>
             </Link>
@@ -188,12 +179,10 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
           {adjacent.next ? (
             <Link
               href={`/articles/${adjacent.next.slug}`}
-              className="group flex flex-col items-end gap-1 rounded-md border border-line bg-surface p-4 text-right transition-colors hover:border-line-strong"
+              className="group flex flex-col items-end gap-1 text-right text-ink-2 transition-colors hover:text-ink"
             >
-              <span className="inline-flex items-center gap-1 text-micro text-ink-3">
-                下一篇<ChevronRightIcon className="h-3.5 w-3.5" />
-              </span>
-              <span className="line-clamp-2 text-ui font-medium text-ink transition-colors group-hover:text-primary-deep">
+              <span className="text-meta text-ink-3">下一篇</span>
+              <span className="line-clamp-2 text-ui font-medium text-ink underline-offset-2 group-hover:underline">
                 {adjacent.next.title}
               </span>
             </Link>
@@ -201,27 +190,6 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
             <span className="hidden sm:block" aria-hidden="true" />
           )}
         </nav>
-      )}
-
-      {adjacent && adjacent.related.length > 0 && (
-        <section aria-labelledby="related-posts" data-print="hide" className="mt-14">
-          <h2 id="related-posts" className="mb-5 text-xl font-semibold text-ink">
-            相关文章
-          </h2>
-          <div className="grid gap-5 sm:grid-cols-2">
-            {adjacent.related.map((relatedPost) => (
-              <ArticleCard
-                headingLevel="h3"
-                key={relatedPost.id}
-                slug={relatedPost.slug}
-                title={relatedPost.title}
-                coverImage={relatedPost.coverImage ?? null}
-                publishedAt={relatedPost.publishedAt}
-                tags={relatedPost.tags}
-              />
-            ))}
-          </div>
-        </section>
       )}
 
       <div data-print="hide" className="mt-14 max-w-read mx-auto border-t border-line pt-10">

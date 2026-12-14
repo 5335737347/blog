@@ -36,7 +36,7 @@ export default function ArticleFilters({ categories, tags }: ArticleFiltersProps
     "h-9 rounded-sm border border-line bg-surface px-2.5 text-meta text-ink outline-none transition-colors focus:border-accent";
 
   return (
-    <div className="mt-3 flex flex-wrap items-center gap-2">
+    <div className="flex flex-wrap items-center gap-2">
       {categories.length > 0 && (
         <select
           aria-label="按分类筛选"

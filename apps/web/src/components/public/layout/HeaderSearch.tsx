@@ -9,8 +9,6 @@ import { SearchIcon } from "@/components/public/layout/SiteIcons";
 interface HeaderSearchProps {
   /** 收起搜索框(Esc / 点击头部以外区域时由 Header 调用) */
   onClose: () => void;
-  /** 首页 hero 之上:跟随头部的暗色压暗形态,输入框切换为玻璃白字 */
-  overHero?: boolean;
 }
 
 interface SearchResult {
@@ -20,7 +18,8 @@ interface SearchResult {
 }
 
 /**
- * 头部原位搜索:点放大镜后,头部的中间区域变成搜索输入框。
+ * 全站唯一的搜索入口:点放大镜后,桌面端让头部中段变成搜索输入框,
+ * 移动端在头部下方展开一条搜索栏。
  *
  * - 输入(防抖 200ms)→ 下方弹出实时结果,点击直达文章;
  * - 回车 → 跳到 /articles?q=… 结果页(与列表页搜索框同一套参数);
@@ -28,7 +27,7 @@ interface SearchResult {
  * 外层弹性容器占据头部中段并让输入框(max-w-xl)在其中居中,
  * 导航在搜索展开期间让位隐藏——空间与注意力都留给搜索。
  */
-export default function HeaderSearch({ onClose, overHero = false }: HeaderSearchProps) {
+export default function HeaderSearch({ onClose }: HeaderSearchProps) {
   const router = useRouter();
   const containerRef = useRef<HTMLFormElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -81,19 +80,15 @@ export default function HeaderSearch({ onClose, overHero = false }: HeaderSearch
   const showResults = query.trim().length >= 2;
 
   return (
-    <div className="relative ml-4 hidden min-w-0 flex-1 justify-center sm:flex">
+    <div className="absolute inset-x-0 top-full z-50 border-b border-line bg-bg px-5 py-3 sm:static sm:ml-4 sm:flex sm:min-w-0 sm:flex-1 sm:justify-center sm:border-0 sm:bg-transparent sm:p-0">
       <form
         id="header-search"
         ref={containerRef}
         role="search"
         onSubmit={goToResults}
-        className={`relative flex h-10 w-full max-w-xl items-center gap-2.5 rounded-full border px-4 transition-colors focus-within:border-accent/60 ${
-          overHero
-            ? "border-white/40 bg-white/10 backdrop-blur-sm focus-within:border-white/70"
-            : "border-line bg-surface focus-within:border-accent/60"
-        }`}
+        className="relative flex h-10 w-full max-w-xl items-center gap-2.5 rounded-sm border border-line bg-surface px-3.5 transition-colors focus-within:border-accent/60"
       >
-        <SearchIcon className={`h-4 w-4 shrink-0 ${overHero ? "text-white/70" : "text-ink-3"}`} />
+        <SearchIcon className="h-4 w-4 shrink-0 text-ink-3" />
         <input
           ref={inputRef}
           type="search"
@@ -105,9 +100,7 @@ export default function HeaderSearch({ onClose, overHero = false }: HeaderSearch
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder="搜索文章、技术与生活记录…"
-          className={`min-w-0 flex-1 bg-transparent text-ui outline-none ${
-            overHero ? "text-white placeholder:text-white/65" : "text-ink placeholder:text-ink-4"
-          }`}
+          className="min-w-0 flex-1 bg-transparent text-ui text-ink outline-none placeholder:text-ink-3"
         />
 
         {showResults && (
@@ -115,7 +108,7 @@ export default function HeaderSearch({ onClose, overHero = false }: HeaderSearch
             id="header-search-results"
             role="listbox"
             data-print="hide"
-            className="absolute inset-x-0 top-full z-50 mt-2 max-h-80 overflow-y-auto rounded-md border border-line bg-surface p-1.5 shadow-float"
+            className="absolute inset-x-0 top-full z-50 mt-2 max-h-80 overflow-y-auto rounded-sm border border-line bg-surface p-1.5 shadow-overlay"
           >
             {results.length > 0 ? (
               <>

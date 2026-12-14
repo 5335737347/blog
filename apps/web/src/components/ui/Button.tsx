@@ -26,6 +26,22 @@ const sizeClasses: Record<ButtonSize, string> = {
   lg: "h-12 px-6 text-base",
 };
 
+/**
+ * 按钮样式的唯一来源。`<button>` 使用 Button 组件，链接型按钮通过这个函数
+ * 复用同一套 class，避免再维护一份 `.btn*` CSS。
+ */
+export function buttonStyles({
+  variant = "primary",
+  size = "md",
+  className = "",
+}: {
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  className?: string;
+} = {}) {
+  return `inline-flex items-center justify-center gap-1.5 rounded-sm font-semibold transition-colors duration-150 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 ${variantClasses[variant]} ${sizeClasses[size]} ${className}`;
+}
+
 export default function Button({
   variant = "primary",
   size = "md",
@@ -35,7 +51,7 @@ export default function Button({
 }: ButtonProps) {
   return (
     <button
-      className={`inline-flex items-center justify-center gap-1.5 rounded-sm font-semibold transition-colors duration-150 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 ${variantClasses[variant]} ${sizeClasses[size]} ${className}`}
+      className={buttonStyles({ variant, size, className })}
       {...props}
     >
       {children}

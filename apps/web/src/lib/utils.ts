@@ -59,13 +59,6 @@ export function readingTime(content: string): number {
   return Math.max(1, Math.ceil(words / 300));
 }
 
-export function wordCount(content: string): number {
-  const text = content.replace(/```[\s\S]*?```/g, "").replace(/[#*~>`\[\]()!_|]/g, "");
-  const cjk = text.match(/[\u4e00-\u9fff]/g)?.length || 0;
-  const words = text.match(/\w+/g)?.length || 0;
-  return cjk + words;
-}
-
 // ====== 文章目录 ======
 
 function cleanHeadingText(raw: string): string {
@@ -110,4 +103,3 @@ export function extractHeadings(content: string): { level: number; text: string;
 
 // 标签配色已从「按 slug 随机取三色之一」改为固定语义样式（见 TagBadge）：
 // 随机配色不携带信息，只会让页面显得吵。hashTagColor 因此被删除。
-

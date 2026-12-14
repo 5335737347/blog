@@ -1,5 +1,4 @@
 import type { PostSummary } from "@kpblog/contracts";
-import { FileTextIcon } from "@/components/public/layout/SiteIcons";
 import ArticleCard from "./ArticleCard";
 
 interface ArticleListProps {
@@ -8,12 +7,7 @@ interface ArticleListProps {
 
 export default function ArticleList({ articles }: ArticleListProps) {
   if (articles.length === 0) {
-    return (
-      <div className="empty-state">
-        <FileTextIcon className="mx-auto mb-3 h-7 w-7 text-ink-4" />
-        <p className="text-meta">还没有发布任何文章，请稍后再来。</p>
-      </div>
-    );
+    return <div className="empty-state">还没有发布任何文章。</div>;
   }
 
   return (

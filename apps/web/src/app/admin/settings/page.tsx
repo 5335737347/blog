@@ -136,7 +136,7 @@ export default function SettingsPage() {
       <div className="panel mt-6 max-w-2xl p-5">
         <h3 className="text-ui font-semibold text-ink">个人资料</h3>
         <p className="mb-4 mt-1 text-meta text-ink-3">
-          用于「个人介绍」「近况」两个页面。保存后 60 秒内全站生效。
+          用于「关于」页。保存后 60 秒内全站生效。
         </p>
         <ProfileForm />
       </div>

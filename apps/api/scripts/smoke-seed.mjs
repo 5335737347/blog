@@ -33,6 +33,10 @@ const content = [
   "## 第二节",
   "",
   "第二段正文。",
+  "",
+  "## 第三节",
+  "",
+  "第三段正文，用于验证目录阈值与滚动高亮。",
 ].join("\n");
 
 const category = await prisma.category.create({ data: { name: "冒烟分类", slug: "smoke-category" } });

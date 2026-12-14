@@ -75,9 +75,7 @@ export default async function ArticleIndexPage({ searchParams }: ArticleIndexPag
   return (
     <PageShell>
       <PageHeader
-        kicker="All writing"
         title="文章"
-        description="持续记录技术实践、学习过程与生活观察。"
         meta={
           query
             ? `找到 ${articles.total} 篇与「${query}」相关`
@@ -88,15 +86,17 @@ export default async function ArticleIndexPage({ searchParams }: ArticleIndexPag
                 : undefined
         }
       />
-      <ArticleSearch initialQuery={query} />
-      <ArticleFilters categories={categories} tags={tags} />
+      <div className="flex flex-wrap items-center gap-3">
+        <ArticleSearch initialQuery={query} />
+        <ArticleFilters categories={categories} tags={tags} />
+      </div>
       {(query || category || tag) && articles.total === 0 ? (
-        <div className="empty-state mt-10">
-          没有符合条件的文章,换个关键词或清除筛选试试。
-        </div>
+        <div className="empty-state mt-10">没有符合条件的文章。</div>
       ) : (
         <>
-          <ArticleList articles={articles.items} />
+          <div className="mt-8">
+            <ArticleList articles={articles.items} />
+          </div>
           <Pagination currentPage={page} totalPages={articles.totalPages} />
         </>
       )}

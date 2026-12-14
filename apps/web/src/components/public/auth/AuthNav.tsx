@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { readApiData } from "@/lib/api-client";
 import { SettingsIcon, UserIcon } from "@/components/public/layout/SiteIcons";
+import { buttonStyles } from "@/components/ui/Button";
 
 export interface AuthUser {
   authenticated: boolean;
@@ -95,10 +96,10 @@ export default function AuthNav() {
   if (!user?.authenticated) {
     return (
       <div className="flex items-center gap-1.5">
-        <Link href="/register" className="btn btn-primary h-8 px-3 text-meta">
+        <Link href="/register" className={buttonStyles({ size: "sm" })}>
           注册
         </Link>
-        <Link href="/login" className="btn btn-text h-8 px-2.5 text-meta">
+        <Link href="/login" className={buttonStyles({ variant: "ghost", size: "sm" })}>
           登录
         </Link>
       </div>
@@ -145,7 +146,7 @@ function AccountMenu({ user, onLogout }: { user: AuthUser; onLogout: () => void 
       <button
         type="button"
         onClick={() => setOpen(!open)}
-        className="account-trigger btn btn-text h-8 max-w-36 gap-1.5 px-2"
+        className={buttonStyles({ variant: "ghost", size: "sm", className: "max-w-36 gap-1.5" })}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls="auth-menu"
@@ -159,7 +160,7 @@ function AccountMenu({ user, onLogout }: { user: AuthUser; onLogout: () => void 
         <div
           id="auth-menu"
           role="menu"
-          className="absolute right-0 top-full z-50 mt-2 w-44 rounded-md border border-line bg-surface p-1 shadow-float"
+          className="absolute right-0 top-full z-50 mt-2 w-44 rounded-sm border border-line bg-surface p-1 shadow-overlay"
         >
           <Link role="menuitem" href="/account" onClick={() => setOpen(false)} className={itemClass}>
             <UserIcon className="h-4 w-4" />

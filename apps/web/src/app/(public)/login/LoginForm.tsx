@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
+import AuthShell from "@/components/public/layout/AuthShell";
 import { readApiData, readApiError } from "@/lib/api-client";
 import { refreshSession } from "@/components/public/auth/AuthNav";
 
@@ -52,48 +53,45 @@ export default function LoginForm() {
   };
 
   return (
-    <div className="mx-auto flex min-h-[calc(100svh-8rem)] max-w-sm items-center px-5 py-12">
-      <div className="w-full rounded-md border border-line bg-surface p-6 sm:p-8">
-        <h1 className="mb-6 text-center text-2xl font-bold text-ink">用户登录</h1>
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-          {error && (
-            <p className="rounded-sm bg-danger-soft px-3 py-2.5 text-meta text-danger">
-              {error}
-            </p>
-          )}
+    <AuthShell title="登录">
+      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+        {error && (
+          <p className="rounded-sm bg-danger-soft px-3 py-2.5 text-meta text-danger">
+            {error}
+          </p>
+        )}
+        <Input
+          label="用户名或邮箱"
+          type="text"
+          value={identifier}
+          onChange={(e) => setIdentifier(e.target.value)}
+          autoComplete="username"
+        />
+        <div className="flex flex-col gap-1">
           <Input
-            label="用户名或邮箱"
-            type="text"
-            value={identifier}
-            onChange={(e) => setIdentifier(e.target.value)}
-            autoComplete="username"
+            label="密码"
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            autoComplete="current-password"
           />
-          <div className="flex flex-col gap-1">
-            <Input
-              label="密码"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              autoComplete="current-password"
-            />
-            <Link
-              href="/forgot-password"
-              className="self-end text-micro text-ink-3 transition-colors hover:text-primary-deep"
-            >
-              忘记密码？
-            </Link>
-          </div>
-          <Button type="submit" disabled={loading} className="w-full">
-            {loading ? "登录中..." : "登录"}
-          </Button>
-        </form>
-        <p className="mt-5 text-center text-meta text-ink-3">
-          还没有账号？{" "}
-          <Link href="/register" className="text-ink-2 underline underline-offset-2 transition-colors hover:text-primary-deep">
-            去注册
+          <Link
+            href="/forgot-password"
+            className="self-end text-micro text-ink-3 transition-colors hover:text-ink"
+          >
+            忘记密码？
           </Link>
-        </p>
-      </div>
-    </div>
+        </div>
+        <Button type="submit" disabled={loading} className="w-full">
+          {loading ? "登录中..." : "登录"}
+        </Button>
+      </form>
+      <p className="mt-5 text-center text-meta text-ink-3">
+        还没有账号？{" "}
+        <Link href="/register" className="text-ink-2 underline underline-offset-2 transition-colors hover:text-ink">
+          去注册
+        </Link>
+      </p>
+    </AuthShell>
   );
 }

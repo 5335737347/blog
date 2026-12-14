@@ -38,7 +38,6 @@ const PAGES = [
   "/projects",
   ...(SEEDED ? ["/articles/smoke-post"] : []),
   "/about",
-  "/now",
   "/messages",
   "/login",
   "/register",
@@ -431,6 +430,18 @@ for (const pagePath of PAGES) {
      failedRequests.length ? `请求失败: ${failedRequests[0]}` : null].filter(Boolean).join(" | "));
 }
 
+/* /now 合并进 /about 后只保留永久重定向，不能重新出现独立页面。 */
+console.log("\n路由收敛：");
+{
+  const res = await fetch(BASE + "/now", { redirect: "manual" }).catch(() => null);
+  const location = res?.headers.get("location") || "";
+  check(
+    "/now 永久重定向到 /about#now",
+    !!res && res.status === 308 && location.includes("/about#now"),
+    `${res ? res.status : "ERR"} ${location}`
+  );
+}
+
 /* 2. 首页内部链接可达性 */
 console.log("\n内部链接：");
 const linkPage = await openPage();
@@ -466,6 +477,70 @@ const headerButtons = await evaluate(componentPage.sessionId, `(() => {
   return { labels, hasMusic: labels.some(l => l && l.includes('音乐')), hasTheme: labels.some(l => l === '主题切换') };
 })()`);
 check("头部渲染音乐与主题入口", headerButtons.hasMusic && headerButtons.hasTheme, JSON.stringify(headerButtons.labels));
+
+/* 头部只有一套形态：实底，始终可读；不再随滚动/首页 hero 切换。 */
+const headerLook = await evaluate(componentPage.sessionId, `(() => {
+  const header = document.querySelector('header');
+  const cs = getComputedStyle(header);
+  const navLabels = [...document.querySelectorAll('header nav[aria-label="主导航"] a')]
+    .map((a) => (a.textContent || '').trim());
+  return {
+    background: cs.backgroundColor,
+    overHero: !!document.querySelector('header[data-over-hero]'),
+    navLabels,
+  };
+})()`);
+check(
+  "头部为实底且主导航收敛为 文章/项目/留言/关于",
+  headerLook.background !== "rgba(0, 0, 0, 0)" &&
+    headerLook.background !== "transparent" &&
+    headerLook.overHero === false &&
+    JSON.stringify(headerLook.navLabels) === JSON.stringify(["文章", "项目", "留言", "关于"]),
+  JSON.stringify(headerLook)
+);
+
+/* 全站只剩头部一个搜索入口；默认不显示输入框，点开后才出现。 */
+const searchEntry = await evaluate(componentPage.sessionId, `(() => {
+  const visible = (el) => !!el && el.getClientRects().length > 0;
+  const inputs = [...document.querySelectorAll('input[type="search"]')].filter(visible);
+  const triggers = [...document.querySelectorAll('button[aria-controls="header-search"]')];
+  return { inputs: inputs.length, triggers: triggers.length };
+})()`);
+check(
+  "首页只有一个头部搜索入口",
+  searchEntry.inputs === 0 && searchEntry.triggers === 1,
+  JSON.stringify(searchEntry)
+);
+const searchOpened = await evaluate(componentPage.sessionId, `(() => {
+  const trigger = document.querySelector('button[aria-controls="header-search"]');
+  if (!trigger) return false;
+  trigger.click();
+  return true;
+})()`);
+let headerSearchVisible = false;
+for (let i = 0; i < 20; i++) {
+  headerSearchVisible = await evaluate(componentPage.sessionId, `(() => {
+    const form = document.getElementById('header-search');
+    return !!form && !!form.querySelector('input[role="combobox"]') && form.getClientRects().length > 0;
+  })()`).catch(() => false);
+  if (headerSearchVisible) break;
+  await new Promise((r) => setTimeout(r, 200));
+}
+await evaluate(componentPage.sessionId, `document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }))`);
+const searchClosed = await (async () => {
+  for (let i = 0; i < 20; i++) {
+    if (!(await evaluate(componentPage.sessionId, `!!document.getElementById('header-search')`).catch(() => false))) {
+      return true;
+    }
+    await new Promise((r) => setTimeout(r, 200));
+  }
+  return false;
+})();
+check("头部搜索可展开并收起", searchOpened && headerSearchVisible && searchClosed, JSON.stringify({
+  searchOpened,
+  headerSearchVisible,
+  searchClosed,
+}));
 
 /* 桌面宽度下不应出现移动端菜单开关。
 
@@ -704,9 +779,8 @@ check(
 /**
  * 移动端导航只有一套。
  *
- * 底部标签栏与头部汉堡菜单曾经指向同一批目标（首页/文章/归档/留言/关于
- * vs 文章/归档/个人介绍/近况/留言），小屏上出现两套等价导航，已移除标签栏。
- * 这条断言防止它被无意间加回来。
+ * 底部标签栏曾经与头部汉堡菜单指向同一批目标，小屏上出现两套等价导航，
+ * 已移除标签栏。这条断言防止它被无意间加回来。
  */
 const navSurfaces = await evaluate(readerPage.sessionId, `(() => {
   const labels = [...document.querySelectorAll('nav')].map((n) => n.getAttribute('aria-label') || '');
@@ -723,6 +797,35 @@ check(
   "移动端只有一套导航（无底部标签栏，菜单入口仍在）",
   navSurfaces.fixedBottom === 0 && navSurfaces.menuButton === true,
   JSON.stringify(navSurfaces)
+);
+
+// 头部搜索在窄屏下展开为头部下方的搜索栏，并可用 Esc 收起。
+const mobileSearchToggle = await evaluate(readerPage.sessionId, `(() => {
+  const trigger = document.querySelector('button[aria-controls="header-search"]');
+  if (!trigger) return false;
+  trigger.click();
+  return true;
+})()`).catch(() => false);
+let mobileSearchVisible = false;
+for (let i = 0; i < 20; i++) {
+  mobileSearchVisible = await evaluate(readerPage.sessionId, `(() => {
+    const form = document.getElementById('header-search');
+    return !!form && !!form.querySelector('input[role="combobox"]') && form.getClientRects().length > 0;
+  })()`).catch(() => false);
+  if (mobileSearchVisible) break;
+  await new Promise((r) => setTimeout(r, 200));
+}
+await evaluate(readerPage.sessionId, `document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }))`);
+let mobileSearchClosed = false;
+for (let i = 0; i < 20; i++) {
+  mobileSearchClosed = !(await evaluate(readerPage.sessionId, `!!document.getElementById('header-search')`).catch(() => true));
+  if (mobileSearchClosed) break;
+  await new Promise((r) => setTimeout(r, 200));
+}
+check(
+  "移动端头部搜索可展开并收起",
+  mobileSearchToggle && mobileSearchVisible && mobileSearchClosed,
+  JSON.stringify({ mobileSearchToggle, mobileSearchVisible, mobileSearchClosed })
 );
 
 await closePage(readerPage);
@@ -761,7 +864,7 @@ const articleState = await evaluate(contentPage.sessionId, `(() => ({
   readingClass: !!document.querySelector('.reading'),
 }))()`);
 check("文章页渲染正文、目录与代码块",
-  !!articleState.h1?.includes(SEEDED_TITLE) && articleState.hasToc && articleState.tocLinks >= 2 && articleState.codeBlocks >= 1,
+  !!articleState.h1?.includes(SEEDED_TITLE) && articleState.hasToc && articleState.tocLinks >= 3 && articleState.codeBlocks >= 1,
   JSON.stringify(articleState));
 await closePage(contentPage);
 
@@ -807,33 +910,44 @@ const adminLoggedIn = await waitFor(
 );
 check("管理员登录后按 redirect 进入后台目标页", adminLoggedIn);
 
-/* hero 之上的账号区必须可读。
+/* 实底头部中的账号区必须可读。
 
-   历史缺陷（2026-09-25 生产实测）：AuthNav 用的是为浅色背景选的深色
-   （显示名 text-ink-2、管理/退出 .btn-text），而首页头部背后是深色压暗层，
-   显示名几乎不可见。这条断言把「登录态账号区 = 不透明白字」钉住。 */
+   头部固定实底后不再依赖 overHero 白字补丁；这里同时确认旧透明形态不会回来，
+   并直接计算账号触发器文字与头部背景的对比度。 */
 await send("Page.navigate", { url: BASE + "/" }, flowPage.sessionId);
 await waitFor(flowPage.sessionId, `document.body.innerText.includes("鲲鹏")`, 10000);
-/* 账号区自 2026-09-26 起是单个下拉触发器（👤 显示名 ▾），菜单里才是
-   账号中心 / 管理后台 / 退出登录。断言分两层：
-   1) hero 态下触发器必须是不透明白字（原可读性意图不变）；
-   2) 展开菜单后菜单项必须是常规墨色——globals.css 的 data-over-hero
-      白字规则若染白了白底菜单，会在这里以「白字菜单项」暴露。 */
+/* 账号区是单个下拉触发器，菜单里是账号中心 / 管理后台 / 退出登录。 */
 const authContrast = await evaluate(flowPage.sessionId, `(() => {
-  const box = document.querySelector('.header-auth');
+  const box = document.querySelector('[data-header-auth]');
   if (!box) return { found: false };
   const trigger = box.querySelector('button[aria-controls="auth-menu"]');
   if (!trigger) return { found: true, trigger: false };
+  const header = document.querySelector('header');
+  const bg = getComputedStyle(header).backgroundColor;
+  const fg = getComputedStyle(trigger).color;
+  const rgb = (value) => (value.match(/[\\d.]+/g) || []).slice(0, 3).map(Number);
+  const channel = (value) => {
+    const v = value / 255;
+    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  };
+  const luminance = (value) => {
+    const [r, g, b] = rgb(value);
+    return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
+  };
+  const first = luminance(bg);
+  const second = luminance(fg);
   return {
     found: true,
     trigger: true,
     overHero: !!document.querySelector('header[data-over-hero]'),
     label: (trigger.textContent || '').trim(),
-    color: getComputedStyle(trigger).color,
+    color: fg,
+    background: bg,
+    contrast: (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05),
   };
 })()`);
 await evaluate(flowPage.sessionId, `(() => {
-  const trigger = document.querySelector('.header-auth button[aria-controls="auth-menu"]');
+  const trigger = document.querySelector('[data-header-auth] button[aria-controls="auth-menu"]');
   if (trigger) trigger.click();
   return !!trigger;
 })()`);
@@ -850,15 +964,15 @@ const authMenu = await evaluate(flowPage.sessionId, `(() => {
 })()`);
 await evaluate(flowPage.sessionId, `document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }))`);
 check(
-  "hero 之上的账号区使用不透明白字（可读性）",
+  "实底头部中的账号触发器保持 AA 对比度",
   authContrast.found === true &&
     authContrast.trigger === true &&
-    authContrast.overHero === true &&
-    authContrast.color === "rgb(255, 255, 255)",
+    authContrast.overHero === false &&
+    authContrast.contrast >= 4.5,
   JSON.stringify(authContrast)
 );
 check(
-  "账号下拉菜单展开含完整条目且不被白字规则染白",
+  "账号下拉菜单展开含完整条目",
   authMenu.open === true &&
     authMenu.labels.includes("账号中心") &&
     authMenu.labels.includes("管理后台") &&

@@ -4,8 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import Button from "@/components/ui/Button";
-import { ChevronLeftIcon } from "@/components/public/layout/SiteIcons";
 import Input from "@/components/ui/Input";
+import AuthShell from "@/components/public/layout/AuthShell";
 import { readApiData, readApiError } from "@/lib/api-client";
 import { refreshSession } from "@/components/public/auth/AuthNav";
 
@@ -134,28 +134,12 @@ export default function RegisterForm({ initialCapabilities }: RegisterFormProps)
   };
 
   return (
-    <div className="mx-auto flex min-h-[calc(100svh-8rem)] max-w-2xl items-center px-5 py-12">
-      <div className="w-full">
-        <div className="mb-8">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 text-meta text-ink-3 transition-colors hover:text-primary-deep"
-          >
-            <ChevronLeftIcon className="h-3.5 w-3.5" />
-            返回博客
-          </Link>
-          <p className="section-kicker mt-5">Create account</p>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight text-ink">注册账号</h1>
-          <p className="mt-2 text-ui leading-relaxed text-ink-2">
-            填写以下信息，大约一分钟即可完成。注册后可以参与文章讨论。
-          </p>
-        </div>
-
-        <form onSubmit={handleSubmit} className="grid gap-5 sm:grid-cols-2">
+    <AuthShell title="注册" description="注册后可以参与文章讨论。">
+        <form onSubmit={handleSubmit} className="grid gap-4">
           {error && (
             <p
               role="alert"
-              className="rounded-sm bg-danger-soft px-4 py-3 text-meta text-danger sm:col-span-2"
+              className="rounded-sm bg-danger-soft px-4 py-3 text-meta text-danger"
             >
               {error}
             </p>
@@ -180,7 +164,7 @@ export default function RegisterForm({ initialCapabilities }: RegisterFormProps)
             maxLength={32}
             placeholder="选填，默认使用用户名"
           />
-          <div className="sm:col-span-2">
+          <div>
             <Input
               label="注册邮箱"
               type="email"
@@ -192,7 +176,7 @@ export default function RegisterForm({ initialCapabilities }: RegisterFormProps)
               hint={!registrationAvailable ? "注册服务暂未开放，请联系站点管理员。" : undefined}
             />
           </div>
-          <div className="sm:col-span-2">
+          <div>
             <div className="grid gap-2 sm:grid-cols-[1fr_auto] sm:items-end">
               <Input
                 label="邮箱验证码"
@@ -233,7 +217,6 @@ export default function RegisterForm({ initialCapabilities }: RegisterFormProps)
             minLength={8}
             required
             placeholder="至少 8 个字符"
-            className="sm:col-span-2"
           />
           <Input
             label="确认密码"
@@ -244,13 +227,11 @@ export default function RegisterForm({ initialCapabilities }: RegisterFormProps)
             minLength={8}
             required
             placeholder="再次输入密码"
-            className="sm:col-span-2"
           />
           <Button
             type="submit"
-            size="lg"
             disabled={loading || !registrationAvailable}
-            className="mt-1 w-full sm:col-span-2"
+            className="mt-1 w-full"
           >
             {loading ? "正在创建账号..." : "创建账号"}
           </Button>
@@ -260,12 +241,11 @@ export default function RegisterForm({ initialCapabilities }: RegisterFormProps)
           已有账号？{" "}
           <Link
             href="/login"
-            className="text-ink-2 underline underline-offset-2 transition-colors hover:text-primary-deep"
+            className="text-ink-2 underline underline-offset-2 transition-colors hover:text-ink"
           >
             直接登录
           </Link>
         </p>
-      </div>
-    </div>
+    </AuthShell>
   );
 }

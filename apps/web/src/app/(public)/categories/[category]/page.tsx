@@ -46,9 +46,7 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
   return (
     <PageShell>
       <PageHeader
-        kicker="Category"
         title={category.name}
-        description={`${category.name} 分类下的全部文章。`}
         meta={`共 ${articles.total} 篇`}
       />
       <ArticleList articles={articles.items} />

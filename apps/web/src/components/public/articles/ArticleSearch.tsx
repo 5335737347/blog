@@ -76,7 +76,7 @@ export default function ArticleSearch({ initialQuery = "" }: ArticleSearchProps)
       method="get"
       role="search"
       onSubmit={submit}
-      className="relative mt-6 flex max-w-md items-center"
+      className="relative flex min-w-0 flex-1 basis-64 items-center"
     >
       <SearchIcon className="pointer-events-none absolute left-3.5 h-4.5 w-4.5 text-ink-3" />
       <input
@@ -86,7 +86,7 @@ export default function ArticleSearch({ initialQuery = "" }: ArticleSearchProps)
         onChange={(event) => setValue(event.target.value)}
         placeholder="搜索标题、摘要与正文…"
         aria-label="搜索文章"
-        className="w-full rounded-sm border border-line bg-surface py-2.5 pl-10 pr-10 text-ui text-ink outline-none transition-colors placeholder:text-ink-4 focus:border-accent"
+        className="h-9 w-full rounded-sm border border-line bg-surface py-0 pl-10 pr-10 text-ui text-ink outline-none transition-colors placeholder:text-ink-3 focus:border-accent"
       />
       {value && (
         <button

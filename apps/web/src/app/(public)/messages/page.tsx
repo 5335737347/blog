@@ -15,9 +15,8 @@ export default function MessagesPage() {
   return (
     <PageShell narrow>
       <PageHeader
-        kicker="Guestbook"
         title="留言"
-        description="这里可以聊任何话题。留言需要审核后才会公开显示。"
+        description="留言需要审核后才会公开显示。"
       />
       {/* 不传 postId 即为留言板模式。 */}
       <CommentSection />

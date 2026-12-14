@@ -21,6 +21,7 @@
 | [注册验证与投递](registration-delivery.md) | 配置验证码渠道、消息投递、防刷与上线验收 |
 | [内容工作流](content-workflow.md) | 从 Markdown/Obsidian 导入或发布文章 |
 | [前端设计方案](design-plan.md) | 查看视觉体系、设计令牌、页面结构与前端改版顺序 |
+| [极简优化方案](minimalism-plan.md) | 查看「一个站，一张脸」的极简方向、页面减法与实施记录；当前视觉以该方案为准 |
 | [OpenAPI](openapi.yaml) | 查询 HTTP 接口、请求和响应契约 |
 | [量化评估报告](evaluation-report.md) | 查看多维度量化评估的得分、证据与修复清单 |
 | [前端量化评估](frontend-evaluation.md) | 查看前端专项复测的得分、冷加载 CLS 与可访问性实测 |

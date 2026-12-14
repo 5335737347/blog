@@ -5,6 +5,7 @@ import Link from "next/link";
 import AdminPageHeader from "@/components/admin/ui/AdminPageHeader";
 import Alert from "@/components/admin/ui/Alert";
 import { readApiData, readApiError } from "@/lib/api-client";
+import { buttonStyles } from "@/components/ui/Button";
 
 interface ImportResult {
   success: boolean;
@@ -87,7 +88,7 @@ export default function ImportPage() {
         />
         <label
           htmlFor="import-file-input"
-          className="btn btn-primary cursor-pointer text-meta"
+          className={buttonStyles({ size: "sm", className: "cursor-pointer" })}
         >
           {uploading ? "导入中…" : "选择文件"}
         </label>

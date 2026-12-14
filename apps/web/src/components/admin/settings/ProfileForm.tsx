@@ -19,7 +19,7 @@ const EMPTY: ProfileDto = {
 };
 
 /**
- * 个人资料编辑。内容服务于 /about、/now 与页脚。
+ * 个人资料编辑。内容服务于 /about 与页脚。
  *
  * 这些字段原先写在 apps/web/src/config/profile.ts 里，改一句简介就要改代码、
  * 重新构建再重启；现在与博客标题一样在后台修改，保存后 60 秒内全站生效。
@@ -148,7 +148,7 @@ export default function ProfileForm() {
           rows={4}
           value={profile.now}
           onChange={(e) => patch({ now: e.target.value })}
-          placeholder="显示在「近况」页，支持换行"
+          placeholder="显示在「关于」页的最近在做段，支持换行"
         />
       </fieldset>
 

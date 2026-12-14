@@ -13,44 +13,35 @@ import { KunFishIcon, MenuIcon, CloseIcon, SearchIcon } from "./SiteIcons";
 const NAV = [
   { href: "/articles", label: "文章" },
   { href: "/projects", label: "项目" },
-  { href: "/about", label: "个人介绍" },
-  { href: "/now", label: "近况" },
   { href: "/messages", label: "留言" },
+  { href: "/about", label: "关于" },
 ];
 
 const MENU_ID = "mobile-menu";
 
 /**
- * 粘性头部：首屏透明，滚动超过 8px 后转实底 + 下边框。
- * hero 页在首屏用白色文字，因此这里通过 `transparent` 状态切换配色。
+ * 粘性头部：始终实底。首屏不再叠加透明/白字/滚动换色状态，
+ * 对比度因此不再取决于壁纸，也少了一整套 `overHero` 分支。
  */
 export default function Header({ blogTitle }: { blogTitle: string }) {
   const pathname = usePathname();
-  const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  // 头部原位搜索:展开时中间区域变成输入框(Esc/点击头部以外/路由变化时收起)
+  const [searchOpen, setSearchOpen] = useState(false);
   // 用「打开时所在的路径」判断菜单是否仍然有效，避免用 effect 同步关闭。
   const [menuPath, setMenuPath] = useState(pathname);
-  const isHome = pathname === "/";
 
   const toggleMenu = () => {
     if (menuOpen) {
       setMenuOpen(false);
       return;
     }
+    setSearchOpen(false);
     setMenuPath(pathname);
     setMenuOpen(true);
   };
 
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
   const menuVisible = menuOpen && menuPath === pathname;
-  // 头部原位搜索:展开时中间区域变成输入框(Esc/点击头部以外/路由变化时收起)
-  const [searchOpen, setSearchOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -111,7 +102,7 @@ export default function Header({ blogTitle }: { blogTitle: string }) {
    * 滚不动，而且桌面上已经没有可点的关闭按钮。只在真正跨越断点（change 事件）时
    * 关闭，因此不会在挂载时同步 setState。
    *
-   * 1024px 必须与 globals.css 的 `.header-menu-toggle` 媒体查询保持一致。
+   * 1024px 必须与 Tailwind 的 `lg` 断点保持一致。
    */
   useEffect(() => {
     const desktop = window.matchMedia("(min-width: 1024px)");
@@ -122,58 +113,19 @@ export default function Header({ blogTitle }: { blogTitle: string }) {
     return () => desktop.removeEventListener("change", onChange);
   }, []);
 
-  // 只有首页 hero 之上才允许出现「透明 + 白字」形态;搜索展开时输入框切换为
-  // 玻璃白字样式(HeaderSearch 的 overHero 分支),头部本身不再变色。
-  const overHero = isHome && !scrolled;
-
   return (
     <header
       ref={headerRef}
-      // `data-over-hero` 是给 CSS 用来提高优先级的钩子，见 globals.css 的同名规则：
-      // 组件类（.nav-link/.icon-button）自带 color，Tailwind 工具类压不过它们。
-      data-over-hero={overHero ? "" : undefined}
-      className={`sticky top-0 z-50 transition-colors duration-200 ${
-        overHero
-          ? "border-b border-transparent bg-transparent"
-          : "border-b border-line bg-bg/85 backdrop-blur-md"
-      }`}
+      className="sticky top-0 z-50 border-b border-line bg-bg"
     >
-      {/*
-        hero 之上加一层顶部压暗，保证浅色壁纸下站名与导航仍可读。
-        头部在文档流上并不压在壁纸里——透明形态下它背后是白色页面底，
-        因此文字位置的渐变不透明度必须 ≥0.82（白底上白字达到 4.5:1 的数学下限），
-        这里取 0.85 留出余量；数值按像素级实测校准，文字颜色另见
-        globals.css 的 `header[data-over-hero]` 规则。
-        此前 0.62/0.42/0.16 的渐变在文字行只有约 3:1（实测中位 3.0、最差 2.68）。
-      */}
-      {overHero && (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0"
-          style={{
-            backgroundImage:
-              "linear-gradient(180deg, rgba(15,23,42,.94) 0%, rgba(15,23,42,.86) 55%, rgba(15,23,42,.34) 100%)",
-          }}
-        />
-      )}
       <div className="relative mx-auto flex h-16 max-w-content items-center gap-3 px-5 sm:px-6">
         <Link
           href="/"
           aria-label={`${blogTitle} 主页`}
-          className="flex min-w-0 items-center gap-2.5 font-bold tracking-tight"
+          className="flex min-w-0 items-center gap-2 font-bold tracking-tight text-ink"
         >
-          <span
-            className={`grid h-8 w-8 shrink-0 place-items-center rounded-sm text-white shadow-sm ${
-              overHero ? "bg-primary-solid ring-1 ring-white/30" : "bg-primary-solid"
-            }`}
-          >
-            <KunFishIcon className="h-5 w-5" />
-          </span>
-          <span
-            className={`hidden truncate text-base font-bold sm:block ${
-              overHero ? "text-white [text-shadow:0_1px_6px_rgba(15,23,42,.85)]" : "text-ink"
-            }`}
-          >
+          <KunFishIcon className="h-7 w-7 shrink-0 text-primary" />
+          <span className="hidden truncate text-base font-bold sm:block">
             {blogTitle}
           </span>
         </Link>
@@ -189,9 +141,7 @@ export default function Header({ blogTitle }: { blogTitle: string }) {
                 key={item.href}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`nav-link ${overHero ? "text-white hover:bg-white/15 hover:text-white" : ""} ${
-                  overHero && active ? "bg-white/20 text-white" : ""
-                }`}
+                className="nav-link"
               >
                 {item.label}
               </Link>
@@ -199,13 +149,16 @@ export default function Header({ blogTitle }: { blogTitle: string }) {
           })}
         </nav>
         {searchOpen && (
-          <HeaderSearch onClose={() => setSearchOpen(false)} overHero={overHero} />
+          <HeaderSearch onClose={() => setSearchOpen(false)} />
         )}
 
-        <div className={`ml-auto flex items-center gap-0.5 ${overHero ? "text-white" : ""}`}>
+        <div className="ml-auto flex items-center gap-0.5">
           <button
             type="button"
-            onClick={() => setSearchOpen((v) => !v)}
+            onClick={() => {
+              setSearchOpen((v) => !v);
+              setMenuOpen(false);
+            }}
             aria-label={searchOpen ? "关闭搜索" : "打开搜索"}
             aria-expanded={searchOpen}
             aria-controls="header-search"
@@ -220,12 +173,12 @@ export default function Header({ blogTitle }: { blogTitle: string }) {
             <LazyMusicPlayer />
           </div>
           <ThemeSelector />
-          <div className="header-auth ml-1 hidden border-l border-line pl-2 lg:block">
+          <div className="ml-1 hidden border-l border-line pl-2 lg:block" data-header-auth>
             <AuthNav />
           </div>
           <button
             type="button"
-            className="icon-button header-menu-toggle lg:hidden"
+            className="icon-button lg:hidden"
             aria-label={menuVisible ? "关闭菜单" : "打开菜单"}
             aria-expanded={menuVisible}
             aria-controls={MENU_ID}
@@ -244,7 +197,7 @@ export default function Header({ blogTitle }: { blogTitle: string }) {
           tabIndex={-1}
           data-print="hide"
           onClick={() => setMenuOpen(false)}
-          className="fixed inset-0 top-16 z-40 cursor-default bg-slate-900/40 backdrop-blur-[2px] lg:hidden"
+          className="fixed inset-0 top-16 z-40 cursor-default bg-overlay lg:hidden"
         />
       )}
 
@@ -252,7 +205,7 @@ export default function Header({ blogTitle }: { blogTitle: string }) {
         <nav
           id={MENU_ID}
           aria-label="移动端菜单"
-          className="absolute inset-x-0 top-full z-50 max-h-[calc(100svh-4rem)] overflow-y-auto border-b border-line bg-bg px-5 pb-4 pt-2 shadow-float lg:hidden"
+          className="absolute inset-x-0 top-full z-50 max-h-[calc(100svh-4rem)] overflow-y-auto border-b border-line bg-bg px-5 pb-4 pt-2 shadow-overlay lg:hidden"
         >
           <ul className="grid">
             {NAV.map((item) => {

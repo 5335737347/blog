@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import Button from "@/components/ui/Button";
+import { buttonStyles } from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import { readApiData, readApiError } from "@/lib/api-client";
 
@@ -81,7 +82,7 @@ export default function AccountForm() {
     return (
       <div className="empty-state">
         <p className="mb-4 text-meta text-ink-2">请先登录后再管理账号。</p>
-        <Link href="/login" className="primary-link">
+        <Link href="/login" className={buttonStyles({ size: "sm" })}>
           去登录
         </Link>
       </div>
@@ -89,8 +90,8 @@ export default function AccountForm() {
   }
 
   return (
-    <div className="flex flex-col gap-8">
-      <section className="rounded-md border border-line bg-surface p-5 sm:p-6">
+    <div className="flex flex-col gap-10">
+      <section>
         <h2 className="mb-3 text-ui font-semibold text-ink">
           账号信息
         </h2>
@@ -111,11 +112,11 @@ export default function AccountForm() {
         </p>
       </section>
 
-      <section className="rounded-md border border-line bg-surface p-5 sm:p-6">
+      <section className="border-t border-line pt-8">
         <h2 className="mb-4 text-ui font-semibold text-ink">
           修改密码
         </h2>
-        <form onSubmit={handleSubmit} className="flex max-w-sm flex-col gap-4">
+        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           {message && (
             <p
               role="status"
@@ -158,7 +159,7 @@ export default function AccountForm() {
           </div>
           <p className="text-micro text-ink-3">
             修改后，该账号在所有其他设备上的登录都会失效。忘记当前密码？
-            <Link href="/forgot-password" className="ml-1 text-ink-2 underline underline-offset-2 transition-colors hover:text-primary-deep">
+            <Link href="/forgot-password" className="ml-1 text-ink-2 underline underline-offset-2 transition-colors hover:text-ink">
               通过邮箱重置
             </Link>
           </p>

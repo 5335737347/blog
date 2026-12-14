@@ -147,7 +147,7 @@ export default function CommentsAdminPage() {
                   key={item.value}
                   type="button"
                   onClick={() => changeScope(item.value)}
-                  className={`rounded-xs px-3 py-1.5 text-meta transition-colors ${
+                  className={`rounded-sm px-3 py-1.5 text-meta transition-colors ${
                     scope === item.value
                       ? "bg-primary-soft font-medium text-primary-deep"
                       : "text-ink-3 hover:bg-surface-hover"
@@ -167,7 +167,7 @@ export default function CommentsAdminPage() {
                   key={item.value}
                   type="button"
                   onClick={() => changeFilter(item.value)}
-                  className={`rounded-xs px-3 py-1.5 text-meta transition-colors ${
+                  className={`rounded-sm px-3 py-1.5 text-meta transition-colors ${
                     filter === item.value
                       ? "bg-primary-soft font-medium text-primary-deep"
                       : "text-ink-3 hover:bg-surface-hover"

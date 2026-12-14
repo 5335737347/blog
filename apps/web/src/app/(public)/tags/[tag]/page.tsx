@@ -42,9 +42,7 @@ export default async function TagPage({ params, searchParams }: TagPageProps) {
   return (
     <PageShell>
       <PageHeader
-        kicker="Tag"
         title={`#${tag.name}`}
-        description={`带有「${tag.name}」标签的全部文章。`}
         meta={`共 ${articles.total} 篇`}
       />
       <ArticleList articles={articles.items} />

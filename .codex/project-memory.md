@@ -1,6 +1,6 @@
 # Blog project memory
 
-Last updated: 2026-09-25 (Asia/Shanghai)
+Last updated: 2026-12-14 (Asia/Shanghai)
 
 ## Product direction
 
@@ -1747,3 +1747,37 @@ they need a Chromium binary (found via `CHROME_BIN` or the Playwright cache).
 - 由此确立的更新顺序不变式：**校验（不删 dist）→ 备份 → 停 API → 迁移 → 启 API
   （旧产物）→ 删 dist → 构建 → smoke → reload（新产物）**。新增 migration 必须
   对旧代码保持向后兼容，因为 API 会以旧产物服务到 reload 为止。
+
+## Completed 2026-12-14: 极简优化方案实施
+
+- 站主确认按 `docs/minimalism-plan.md` 的推荐取舍执行。方向为「一个站，一张脸」：
+  视觉、信息架构和前端实现同时做减法。正式记录见该方案的「实施记录」与
+  `docs/design-plan.md` 第 16 节；**本地工作区已实施，尚未提交或部署到生产**。
+- 外壳：头部固定实底，删除 overHero/滚动状态、顶部压暗和透明头 CSS；主导航收敛为
+  文章/项目/留言/关于，站标改单色鱼形；页头删除英文 kicker 和固定分隔线；页脚只剩
+  一行版权；空状态改单行；登录/注册/忘记密码/账号设置共用无卡片外框的 `AuthShell`。
+- 首页：hero 约 70svh，每天按日期从启用列表取一张壁纸，仅在服务端计算；删除模糊副图、
+  轮播 JS、WELCOME、CTA 和 HomeSearch。最新文章 6→4；侧栏只留「最近在做 / 分类」。
+  `/about` 合并 `/now`；`/now` 用 Next permanent redirect 实际返回 **308** 到
+  `/about#now`（旧计划文字说 301，以实际 smoke 断言为准）；导航 5→4，sitemap 同步。
+- 文章页：删除可见面包屑、摘要、字数、进度条、右侧操作栏、本地点赞、相关文章和重复
+  回到顶部；分类进元信息行，分享变文字按钮，标签移到文末；目录阈值改为 3 个标题；
+  移动端目录和回到顶部合成一个浮层；上一篇/下一篇改纯文字。`related` 字段仍在 API 中，
+  Web 停止渲染，未动 Contracts/OpenAPI。
+- 卡片与样式：保留站主已选的横向卡片和首页侧栏；卡片去阴影、渐变占位、色块、hover
+  缩放；标签统一纯文字。`globals.css` 1038→627 行；组件类迁入 `@layer components`；
+  内容圆角统一 8px（圆形元素用 rounded-full）；阴影只剩 `shadow-overlay`；删除旧色阶
+  兼容映射、废弃别名、`.btn*` 等组件类，Button + buttonStyles 为唯一按钮实现。
+- 删除 HomeSearch、ReadingProgressBar、ShareActions、wordCount 和 26 个未使用图标
+  （SiteIcons 37→11 导出）；公开页面 14→13、公开组件 33→32；无新依赖，API/数据库未改。
+- 验证：`npm run check:ci` 通过（177 个 API 测试、49 条 OpenAPI 路由、lint、类型、文档）；
+  `npm run build` 通过；`npm run smoke` 与最终产物的 `npm run smoke:prod` 全通过。
+  axe-core 对 12 路由 × 桌面/移动 × 明/暗共 48 次运行 0 违规、无横向溢出、无 <12.5px
+  可见文本；首页 hero 因图片背景仍被标记 1 项 color-contrast `incomplete`（沿用原有
+  像素校准的 `--hero-scrim`，其余界面文字 0 违规）。CLS 抽样除 `/messages` 0.0099 外
+  均为 0，首页只发 1 个图片请求。
+- 提醒：`.icon-button`/`.nav-link` 等已进 `components` 层，不要再把会覆盖 display/尺寸的
+  工具类当无效补丁；后续若新增移动浮层，article 页回到顶部由 TableOfContents 统一承担。
+- 上一次线上只读探测（2026-12-14）仍见 `https://kpblog.cc` 的静态外壳 200、公共 API
+  `/api/public/settings`、`/api/public/home`、`/api/health` 500，浏览器进入错误页；
+  本次未部署，故这个问题没有被本批代码改变或验证。

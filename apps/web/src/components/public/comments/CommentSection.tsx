@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import CommentForm from "./CommentForm";
 import CommentList from "./CommentList";
-import { CommentIcon } from "@/components/public/layout/SiteIcons";
+import Button from "@/components/ui/Button";
 import type { CommentThreadPage, CommentWithReplies } from "@kpblog/contracts";
 import { readApiData, readApiError } from "@/lib/api-client";
 
@@ -131,8 +131,7 @@ export default function CommentSection({ postId }: CommentSectionProps) {
 
   return (
     <section ref={sectionRef}>
-      <h2 className="mb-6 flex items-center gap-2 text-xl font-semibold text-ink">
-        <CommentIcon className="h-5 w-5 text-ink-3" />
+      <h2 className="mb-6 flex items-baseline gap-2 text-xl font-semibold text-ink">
         {isGuestbook ? "留言" : "评论"}
         {total > 0 && (
           <span className="text-meta font-normal text-ink-3">({total})</span>
@@ -175,11 +174,11 @@ export default function CommentSection({ postId }: CommentSectionProps) {
         */
         <div className="min-h-[60svh] animate-pulse" aria-hidden="true">
           {[0, 1, 2].map((index) => (
-            <div key={index} className="flex gap-3 py-4">
-              <div className="h-9 w-9 shrink-0 rounded-full bg-bg-subtle" />
-              <div className="min-w-0 flex-1">
-                <div className="mb-2 h-3.5 w-28 rounded-xs bg-bg-subtle" />
-                <div className="h-3.5 w-3/4 rounded-xs bg-bg-subtle" />
+              <div key={index} className="flex gap-3 py-4">
+                <div className="h-9 w-9 shrink-0 rounded-full bg-bg-subtle" />
+                <div className="min-w-0 flex-1">
+                <div className="mb-2 h-3.5 w-28 rounded-sm bg-bg-subtle" />
+                <div className="h-3.5 w-3/4 rounded-sm bg-bg-subtle" />
               </div>
             </div>
           ))}
@@ -208,14 +207,14 @@ export default function CommentSection({ postId }: CommentSectionProps) {
           )}
           {page < totalPages && (
             <div className="mt-6 text-center">
-              <button
+              <Button
                 type="button"
                 onClick={handleLoadMore}
                 disabled={loadingMore}
-                className="btn btn-secondary disabled:opacity-50"
+                variant="secondary"
               >
                 {loadingMore ? "加载中..." : `加载更早的${isGuestbook ? "留言" : "评论"}`}
-              </button>
+              </Button>
             </div>
           )}
         </>

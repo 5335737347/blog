@@ -89,7 +89,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
             onClick={() => setMenuOpen(false)}
             aria-hidden="true"
           />
-          <div id="admin-drawer" className="absolute inset-y-0 left-0 flex w-60 flex-col bg-surface shadow-float">
+          <div id="admin-drawer" className="absolute inset-y-0 left-0 flex w-60 flex-col bg-surface shadow-overlay">
             <div className="flex h-14 items-center border-b border-line px-5 text-ui font-semibold text-ink">
               管理后台
             </div>

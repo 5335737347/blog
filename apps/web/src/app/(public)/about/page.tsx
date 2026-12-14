@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import PageShell, { PageHeader } from "@/components/public/layout/PageShell";
-import { MailIcon, ProfileIcon } from "@/components/public/layout/SiteIcons";
 import { getProfile } from "@/lib/api/public-api";
 import { shouldSkipImageOptimization } from "@/lib/images";
 import { pageAlternates } from "@/lib/metadata";
@@ -15,7 +14,6 @@ export function generateMetadata(): Metadata {
 }
 
 interface MetaRow {
-  icon: typeof MailIcon;
   label: string;
   value: string;
   href?: string;
@@ -25,15 +23,13 @@ export default async function AboutPage() {
   const profile = await getProfile();
 
   const meta: MetaRow[] = [
-    profile.location
-      ? { icon: ProfileIcon, label: "所在地", value: profile.location }
-      : null,
+    profile.location ? { label: "所在地", value: profile.location } : null,
     profile.email
-      ? { icon: MailIcon, label: "邮箱", value: profile.email, href: `mailto:${profile.email}` }
+      ? { label: "邮箱", value: profile.email, href: `mailto:${profile.email}` }
       : null,
   ].filter((row): row is MetaRow => row !== null);
 
-  // 只有昵称、简介、社交链接全为空时才视为「尚未填写」。
+  // 只有昵称、简介、社交链接等资料全为空时才视为「尚未填写」。
   const isBlank =
     !profile.name &&
     !profile.headline &&
@@ -42,17 +38,25 @@ export default async function AboutPage() {
     meta.length === 0 &&
     profile.socialLinks.length === 0;
 
+  const nowParagraphs = profile.now
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
+
   return (
     <PageShell narrow>
-      <PageHeader kicker="About" title={profile.headline || "关于这里"} />
+      <PageHeader title="关于" />
 
       {isBlank ? (
         <div className="empty-state">关于内容尚未添加。</div>
       ) : (
         <article>
-          <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
+          {profile.headline && (
+            <p className="text-lg leading-relaxed text-ink-2">{profile.headline}</p>
+          )}
+          <div className="mt-6 flex flex-col gap-5 sm:flex-row sm:items-center">
             {profile.avatar && (
-              <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-md border border-line">
+              <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-sm bg-bg-subtle">
                 <Image
                   src={profile.avatar}
                   alt={profile.name || "头像"}
@@ -70,27 +74,23 @@ export default async function AboutPage() {
                 )}
                 {meta.length > 0 && (
                   <dl className="mt-2 flex flex-wrap gap-x-5 gap-y-1.5 text-meta text-ink-3">
-                    {meta.map((row) => {
-                      const Icon = row.icon;
-                      return (
-                        <div key={row.label} className="flex items-center gap-1.5">
-                          <dt className="sr-only">{row.label}</dt>
-                          <Icon className="h-3.5 w-3.5 text-ink-4" />
-                          <dd>
-                            {row.href ? (
-                              <a
-                                href={row.href}
-                                className="transition-colors hover:text-primary-deep"
-                              >
-                                {row.value}
-                              </a>
-                            ) : (
-                              row.value
-                            )}
-                          </dd>
-                        </div>
-                      );
-                    })}
+                    {meta.map((row) => (
+                      <div key={row.label}>
+                        <dt className="sr-only">{row.label}</dt>
+                        <dd>
+                          {row.href ? (
+                            <a
+                              href={row.href}
+                              className="transition-colors hover:text-ink"
+                            >
+                              {row.value}
+                            </a>
+                          ) : (
+                            row.value
+                          )}
+                        </dd>
+                      </div>
+                    ))}
                   </dl>
                 )}
               </div>
@@ -109,12 +109,12 @@ export default async function AboutPage() {
           )}
 
           {profile.socialLinks.length > 0 && (
-            <div className="mt-8 flex flex-wrap gap-2.5">
+            <div className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-meta">
               {profile.socialLinks.map((link) => (
                 <a
                   key={link.href}
                   href={link.href}
-                  className="btn btn-secondary"
+                  className="text-ink-2 underline underline-offset-2 transition-colors hover:text-ink"
                   target="_blank"
                   rel="noreferrer"
                 >
@@ -125,6 +125,19 @@ export default async function AboutPage() {
           )}
         </article>
       )}
+
+      <section id="now" className="mt-14 scroll-mt-24 border-t border-line pt-8">
+        <h2 className="text-xl font-semibold text-ink">最近在做</h2>
+        {nowParagraphs.length > 0 ? (
+          <div className="reading mt-4">
+            {nowParagraphs.map((line, index) => (
+              <p key={index}>{line}</p>
+            ))}
+          </div>
+        ) : (
+          <p className="mt-4 text-meta text-ink-3">还没有填写近况。</p>
+        )}
+      </section>
     </PageShell>
   );
 }

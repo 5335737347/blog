@@ -53,7 +53,9 @@ Web 不再包含 `/admin` 路由，也不代理 `/api/admin/*`。
 
 - 页面默认保持 Server Component。
 - 状态、事件和浏览器 API 放在最小 Client Component 中。
-- 服务端与客户端首帧不得依赖 `Date.now()`、`Math.random()` 或未同步的浏览器状态。
+- 服务端与客户端首帧不得依赖 `Date.now()`、`Math.random()` 或未同步的浏览器状态；
+  确需时间/随机选择时只在 Server Component 里计算并输出为最终 HTML，不再交给客户端
+  组件重复计算（例如首页每日壁纸）。
 - 浏览器偏好使用稳定服务器快照或挂载后同步，避免 hydration mismatch。
 
 修改框架配置或约定前，先阅读仓库安装版本 `node_modules/next/dist/docs/` 的相关文档。

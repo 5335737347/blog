@@ -52,7 +52,7 @@ export default function MarkdownFigure({ src, alt = "" }: MarkdownFigureProps) {
           ref={triggerRef}
           type="button"
           onClick={() => setOpen(true)}
-          className="group relative block w-full cursor-zoom-in overflow-hidden rounded-md border border-line"
+          className="group relative block w-full cursor-zoom-in overflow-hidden rounded-sm border border-line"
           aria-label={alt ? `放大图片：${alt}` : "放大图片"}
         >
           {/* 正文图片来自用户内容，尺寸未知，保持原生 img 以避免布局约束 */}
@@ -78,7 +78,7 @@ export default function MarkdownFigure({ src, alt = "" }: MarkdownFigureProps) {
           <img
             src={src}
             alt={alt}
-            className="max-h-[90svh] max-w-full rounded-md object-contain"
+            className="max-h-[90svh] max-w-full rounded-sm object-contain"
           />
           <button
             ref={closeButtonRef}

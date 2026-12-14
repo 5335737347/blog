@@ -42,9 +42,8 @@ export default async function CollectionPage({ params, searchParams }: Collectio
   return (
     <PageShell>
       <PageHeader
-        kicker="Project"
         title={project.name}
-        description={project.description || `项目「${project.name}」下的全部文章。`}
+        description={project.description || undefined}
         meta={`共 ${articles.total} 篇`}
       />
       <ArticleList articles={articles.items} />

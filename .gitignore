@@ -67,6 +67,8 @@ next-env.d.ts
 # prisma
 /prisma/dev.db
 /prisma/dev.db-journal
+/prisma/dev.db-wal
+/prisma/dev.db-shm
 
 # uploaded media
 /apps/web/public/images/*
